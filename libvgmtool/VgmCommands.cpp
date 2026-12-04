@@ -186,7 +186,7 @@ VgmCommands::Wait50th::Wait50th(): NoDataCommand(0x63, Chip::Nothing)
 
 void VgmCommands::Wait4Bit::set_duration(const int sampleCount)
 {
-    if (sampleCount <= 0 || sampleCount >= 16)
+    if (sampleCount < 1 || sampleCount > 16)
     {
         throw std::runtime_error(std::format("Length out of range 1..16: {}", sampleCount));
     }
