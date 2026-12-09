@@ -27,6 +27,7 @@ public:
 
     void optimise_pauses();
     void add_pause(int length);
+    int32_t samples() const;
 
 private:
     void register_commands();

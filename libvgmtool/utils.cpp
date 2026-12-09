@@ -161,9 +161,9 @@ int Utils::make_word(const int b1, const int b2)
         ((b2 & 0xff) << 8);
 }
 
-std::string Utils::samples_to_display_text(const uint32_t samples, const bool withMilliseconds)
+std::string Utils::samples_to_display_text(const int32_t samples, const bool withMilliseconds)
 {
-    if (samples == 0)
+    if (samples < 0)
     {
         return "-";
     }

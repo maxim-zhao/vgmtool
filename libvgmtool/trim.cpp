@@ -6,6 +6,7 @@
 #include "IStatusCallback.h"
 #include "SN76489State.h"
 #include "YM2413State.h"
+#include "Utils.h"
 #include "VgmFile.h"
 #include "VgmCommands.h"
 
@@ -96,16 +97,55 @@ namespace
 }
 void trim_vgm_file(VgmFile& vgmFile, int start, int loop, int end, const IStatusCallback& callback)
 {
-    callback.verbose_message(std::format("Trimming VGM file: start {}, loop {}, end {}", start, loop, end));
-
-    auto& header = vgmFile.header();
-
     // Validate edit points
     if ((start > end) || (loop > end) || ((loop > -1) && (loop < start)))
     {
         callback.error(std::format("Impossible edit points: start={}, loop={}, end={}", start, loop, end));
         return;
     }
+
+    if (loop >= 0)
+    {
+        if (loop > start)
+        {
+            // Intro + loop
+            callback.verbose_message(std::format(
+                "Trimming VGM file: start {} ({}), loop {} ({}), end {} ({}) -> intro {}, loop {}, total {}",
+                start,
+                Utils::samples_to_display_text(start, true),
+                loop,
+                Utils::samples_to_display_text(loop, true),
+                end,
+                Utils::samples_to_display_text(end, true),
+                Utils::samples_to_display_text(loop > start ? loop - start : 0, true),
+                Utils::samples_to_display_text(loop > start ? end - loop : 0, true),
+                Utils::samples_to_display_text(end - start, true)));
+        }
+        else if (loop == start)
+        {
+            // Loop
+            callback.verbose_message(std::format(
+                "Trimming VGM file: start/loop {} ({}), end {} ({}) -> total {}",
+                start,
+                Utils::samples_to_display_text(start, true),
+                end,
+                Utils::samples_to_display_text(end, true),
+                Utils::samples_to_display_text(end - start, true)));
+        }
+    }
+    else
+    {
+        // No loop
+        callback.verbose_message(std::format(
+            "Trimming VGM file: start {} ({}), end {} ({}) -> total {}",
+            start,
+            Utils::samples_to_display_text(start, true),
+            end,
+            Utils::samples_to_display_text(end, true),
+            Utils::samples_to_display_text(end - start, true)));
+    }
+
+    auto& header = vgmFile.header();
 
     if (std::cmp_greater(end, header.sample_count()))
     {
@@ -120,8 +160,7 @@ void trim_vgm_file(VgmFile& vgmFile, int start, int loop, int end, const IStatus
     {
         callback.message(std::format(
             "Loop point ({} samples) beyond end of file!\nDisabling looping",
-            loop,
-            header.sample_count()));
+            loop));
         loop = -1;
     }
 
@@ -288,10 +327,11 @@ void trim_vgm_file(VgmFile& vgmFile, int start, int loop, int end, const IStatus
         header.set_loop_sample_count(0);
     }
 
-    // TODO report here on the timings in m:ss.fff
     callback.verbose_message(std::format(
-        "Trimming complete: {} commands -> {} + {}",
+        "Trimming complete: {} commands -> {} ({}) + {} ({})",
         allCommands.commands().size(),
         vgmFile.data_before_loop().commands().size(),
-        vgmFile.data_with_loop().commands().size()));
+        Utils::samples_to_display_text(vgmFile.data_before_loop().samples(), true),
+        vgmFile.data_with_loop().commands().size(),
+        Utils::samples_to_display_text(vgmFile.data_with_loop().samples(), true)));
 }

@@ -101,6 +101,20 @@ void CommandStream::add_pause(int pauseLength)
     }
 }
 
+int32_t CommandStream::samples() const
+{
+    int32_t result = 0;
+    for (const auto& command : _commands)
+    {
+        if (const auto* pWait = dynamic_cast<const VgmCommands::Wait*>(command.get()); 
+            pWait != nullptr)
+        {
+            result += pWait->duration();
+        }
+    }
+    return result;
+}
+
 void CommandStream::register_commands()
 {
     if (!_commandGenerators.empty())
