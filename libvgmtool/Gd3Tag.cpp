@@ -14,6 +14,12 @@ namespace
 }
 
 
+Gd3Tag::Gd3Tag()
+{
+    _version.set_major(1);
+    _version.set_minor(0);
+}
+
 void Gd3Tag::from_binary(BinaryData& data)
 {
     // Check header

@@ -9,7 +9,7 @@ class BinaryData;
 class Gd3Tag
 {
 public:
-    Gd3Tag() = default;
+    Gd3Tag();
     ~Gd3Tag() = default;
 
     Gd3Tag(const Gd3Tag& other) = default;
